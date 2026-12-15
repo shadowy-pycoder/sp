@@ -1,0 +1,5 @@
+bin/
+dist/
+docs/
+compile_commands.json
+.cache

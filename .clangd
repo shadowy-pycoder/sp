@@ -1,0 +1,15 @@
+If:
+  PathMatch: '.*\.[ch]'
+CompileFlags:
+  Add:
+    [
+      -xc,
+      -std=c99,
+      -Wall,
+      -Wextra,
+      -pedantic,
+      -Wshadow,
+      -Wconversion,
+      -Wpointer-arith,
+      -Wswitch-enum,
+    ]
