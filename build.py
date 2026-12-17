@@ -26,13 +26,13 @@ def resolve_header(f: TextIOWrapper, header: Path, included: set[str] | None = N
             for match in matches:
                 match_cwd_path = CWD / match
                 match_dist_path = DIST / match
-                if Path.exists(match_dist_path):
+                if header.name != 'sp.h' and Path.exists(match_dist_path):
                     print(f'Using {match_dist_path}')
                     dist_content = Path.read_text(match_dist_path)
                     f.writelines(
                         itertools.dropwhile(lambda x: x.startswith('//'), dist_content.splitlines(keepends=True))
                     )
-                if Path.exists(match_cwd_path):
+                elif Path.exists(match_cwd_path):
                     resolve_header(f, match_cwd_path, included)
                 else:
                     f.write(line)

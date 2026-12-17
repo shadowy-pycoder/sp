@@ -21,7 +21,10 @@
 // SOFTWARE.
 
 #include <assert.h>
+
 #define SP_STRING_IMPLEMENTATION
+#define SP_BUFFER_IMPLEMENTATION
+#define SP_UTILS_IMPLEMENTATION
 #include "../sp_string.h"
 
 void test_string_create(void)
@@ -68,7 +71,7 @@ void test_string_createf_macro(void)
 
 void test_string_from_string_view(void)
 {
-    StringView sv = SP_StringViewFromLiteral("Hello, World");
+    StringView sv = SViewLit("Hello, World");
     String     str = string_from_string_view(NULL, sv);
     assert(str.len == sv.len);
     assert(str.data != sv.data);
@@ -465,7 +468,7 @@ void test_string_join(void)
 {
     // empty
     String     empty = { 0 };
-    StringView comma = SP_StringViewFromLiteral(",");
+    StringView comma = SViewLit(",");
     StringList strs = { 0 };
     dyna_append(NULL, &strs, empty);
     String str = string_join(NULL, strs, comma);

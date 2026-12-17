@@ -11,10 +11,11 @@ I lied, by default single-header libs are not actually "single" or self-containe
 
 | library                        | description                       | depends on                                             |
 | ------------------------------ | --------------------------------- | ------------------------------------------------------ |
+| **[sp.h](sp.h)**               | all headers bundled in one file   | all                                                    |
+| **[sp_utils.h](sp_utils.h)**   | utility functions and macro       | none                                                   |
 | **[sp_arena.h](sp_arena.h)**   | arena allocator with mmap backend | [sp_utils.h](sp_utils.h)                               |
 | **[sp_buffer.h](sp_buffer.h)** | bytes buffer                      | [sp_utils.h](sp_utils.h)                               |
 | **[sp_string.h](sp_string.h)** | string functions                  | [sp_buffer.h](sp_buffer.h)<br>[sp_utils.h](sp_utils.h) |
-| **[sp_utils.h](sp_utils.h)**   | utility functions and macro       | none                                                   |
 
 So, you have three options to make it compile and link properly:
 

@@ -23,18 +23,9 @@
 #ifndef SP_STRING_H_
 #define SP_STRING_H_
 
-#include <stddef.h>
-#include <stdint.h>
-// #define SP_BUFFER_NOSTRIP_PREFIX
-// #define SP_UTILS_NOSTRIP_PREFIX
-#ifdef SP_STRING_IMPLEMENTATION
-#ifndef SP_BUFFER_IMPLEMENTATION
-#define SP_BUFFER_IMPLEMENTATION
-#endif // SP_BUFFER_IMPLEMENTATION
-#ifndef SP_UTILS_IMPLEMENTATION
-#define SP_UTILS_IMPLEMENTATION
-#endif // SP_UTILS_IMPLEMENTATION
-#endif // SP_STRING_IMPLEMENTATION
+#ifndef SP_STRING_DEF
+#define SP_STRING_DEF
+#endif // SP_STRING_DEF
 
 #include "sp_buffer.h"
 #include "sp_utils.h"
@@ -72,7 +63,7 @@ typedef struct SP_StringViewList {
  * @return Newly created string owning a copy of the data, or an empty
  *         string on failure.
  */
-SP_String sp_string_create(void *ctx, const char *s);
+SP_STRING_DEF SP_String sp_string_create(void *ctx, const char *s);
 
 /**
  * @brief Creates a new string from a printf-style format.
@@ -88,7 +79,7 @@ SP_String sp_string_create(void *ctx, const char *s);
  *
  * @return Newly created formatted string, or an empty string on failure
  */
-SP_String sp_string_createf(void *ctx, const char *fmt, ...) SP_PRINTF_FORMAT(2, 3);
+SP_STRING_DEF SP_String sp_string_createf(void *ctx, const char *fmt, ...) SP_PRINTF_FORMAT(2, 3);
 
 /**
  * @brief Destroys a string and releases its memory.
@@ -100,7 +91,7 @@ SP_String sp_string_createf(void *ctx, const char *fmt, ...) SP_PRINTF_FORMAT(2,
  * @param ctx  Allocator specific data.
  * @param str  Pointer to the string to destroy.
  */
-void sp_string_destroy(void *ctx, SP_String *str);
+SP_STRING_DEF void sp_string_destroy(void *ctx, SP_String *str);
 
 /**
  * @brief Checks whether a given string is empty.
@@ -109,7 +100,7 @@ void sp_string_destroy(void *ctx, SP_String *str);
  *
  * @return true if the string is empty, false otherwise.
  */
-bool sp_string_is_empty(SP_String str);
+SP_STRING_DEF bool sp_string_is_empty(SP_String str);
 
 /**
  * @brief Creates a new string by copying the contents of a string view.
@@ -123,7 +114,7 @@ bool sp_string_is_empty(SP_String str);
  * @return Newly created string owning a copy of the viewed data, or an empty
  *         string on failure.
  */
-SP_String sp_string_from_string_view(void *ctx, SP_StringView sv);
+SP_STRING_DEF SP_String sp_string_from_string_view(void *ctx, SP_StringView sv);
 
 /**
  * @brief Creates a deep copy of a string.
@@ -136,7 +127,7 @@ SP_String sp_string_from_string_view(void *ctx, SP_StringView sv);
  *
  * @return Newly created copy of the string, or an empty string on failure.
  */
-SP_String sp_string_copy(void *ctx, SP_String str);
+SP_STRING_DEF SP_String sp_string_copy(void *ctx, SP_String str);
 
 /**
  * @brief Creates a lower case copy of a string.
@@ -149,7 +140,7 @@ SP_String sp_string_copy(void *ctx, SP_String str);
  *
  * @return Newly created lower case string, or an empty string on failure.
  */
-SP_String sp_string_to_lower(void *ctx, SP_String str);
+SP_STRING_DEF SP_String sp_string_to_lower(void *ctx, SP_String str);
 
 /**
  * @brief Creates an upper case copy of a string.
@@ -162,7 +153,7 @@ SP_String sp_string_to_lower(void *ctx, SP_String str);
  *
  * @return Newly created upper case string, or an empty string on failure.
  */
-SP_String sp_string_to_upper(void *ctx, SP_String str);
+SP_STRING_DEF SP_String sp_string_to_upper(void *ctx, SP_String str);
 
 /**
  * @brief Creates a title case copy of a string.
@@ -177,7 +168,7 @@ SP_String sp_string_to_upper(void *ctx, SP_String str);
  *
  * @return Newly created title case string, or an empty string on failure.
  */
-SP_String sp_string_to_title(void *ctx, SP_String str);
+SP_STRING_DEF SP_String sp_string_to_title(void *ctx, SP_String str);
 
 /**
  * @brief Joins a dynamic array of strings into a new string.
@@ -189,7 +180,7 @@ SP_String sp_string_to_title(void *ctx, SP_String str);
  * @return Newly created string owning a copy of the data, or an empty
  *         string on failure.
  */
-SP_String sp_string_join(void *ctx, SP_StringList strs, SP_StringView sep);
+SP_STRING_DEF SP_String sp_string_join(void *ctx, SP_StringList strs, SP_StringView sep);
 
 /**
  * @brief Joins a dynamic array of string views into a new string.
@@ -201,7 +192,7 @@ SP_String sp_string_join(void *ctx, SP_StringList strs, SP_StringView sep);
  * @return Newly created string owning a copy of the data, or an empty
  *         string on failure.
  */
-SP_String sp_string_view_join(void *ctx, SP_StringViewList svs, SP_StringView sep);
+SP_STRING_DEF SP_String sp_string_view_join(void *ctx, SP_StringViewList svs, SP_StringView sep);
 
 /**
  * @brief Creates a string from buffer.
@@ -212,22 +203,22 @@ SP_String sp_string_view_join(void *ctx, SP_StringViewList svs, SP_StringView se
  * @return Newly created string owning a copy of the data, or an empty
  *         string on failure.
  */
-SP_String sp_string_from_buffer(void *ctx, SP_Buffer buf);
+SP_STRING_DEF SP_String sp_string_from_buffer(void *ctx, SP_Buffer buf);
 
-sp_u64 sp__cstring_len(const char *s);
+SP_STRING_DEF sp_u64 sp__cstring_len(const char *s);
 
-bool sp_is_space(sp_u8 c);
+SP_STRING_DEF bool sp_is_space(sp_u8 c);
 
-#define SP_StringView(s) \
+#define SP_SView(s) \
     (SP_StringView) { .data = (s).data, .len = (s).len }
 
-#define SP_StringViewFromCString(s) \
+#define SP_SViewC(s) \
     (SP_StringView) { .data = (sp_u8 *)(s), .len = sp__cstring_len((s)) }
 
-#define SP_StringViewFromLiteral(s) \
+#define SP_SViewLit(s) \
     (SP_StringView) { .data = (sp_u8 *)(s), .len = sizeof((s)) - 1 }
 
-#define SP_StringViewFromBuffer(b) \
+#define SP_SViewBuf(b) \
     (SP_StringView) { .data = (sp_u8 *)(b).ptr, .len = (b).size }
 
 #ifndef SP_STR_FMT
@@ -247,7 +238,7 @@ bool sp_is_space(sp_u8 c);
  *
  * @return View referencing the string's data and length.
  */
-SP_StringView sp_string_view_from_string(SP_String str);
+SP_STRING_DEF SP_StringView sp_string_view_from_string(SP_String str);
 
 /**
  * @brief Creates a string view over a NUL-terminated C string.
@@ -260,7 +251,7 @@ SP_StringView sp_string_view_from_string(SP_String str);
  *
  * @return View referencing the C string's data and length.
  */
-SP_StringView sp_string_view_from_cstring(const char *s);
+SP_STRING_DEF SP_StringView sp_string_view_from_cstring(const char *s);
 
 /**
  * @brief Creates a string view from buffer.
@@ -272,7 +263,7 @@ SP_StringView sp_string_view_from_cstring(const char *s);
  *
  * @return View referencing the buffer's data and size.
  */
-SP_StringView sp_string_view_from_buffer(SP_Buffer buf);
+SP_STRING_DEF SP_StringView sp_string_view_from_buffer(SP_Buffer buf);
 
 /**
  * @brief Compares two string views for exact equality.
@@ -285,7 +276,7 @@ SP_StringView sp_string_view_from_buffer(SP_Buffer buf);
  *
  * @return true if the views are equal, false otherwise.
  */
-bool sp_string_view_compare(SP_StringView sv1, SP_StringView sv2);
+SP_STRING_DEF bool sp_string_view_compare(SP_StringView sv1, SP_StringView sv2);
 
 /**
  * @brief Compares two string views for equality ignoring ASCII case.
@@ -297,7 +288,7 @@ bool sp_string_view_compare(SP_StringView sv1, SP_StringView sv2);
  *
  * @return true if the views are equal ignoring ASCII case, false otherwise.
  */
-bool sp_string_view_compare_icase(SP_StringView sv1, SP_StringView sv2);
+SP_STRING_DEF bool sp_string_view_compare_icase(SP_StringView sv1, SP_StringView sv2);
 
 /**
  * @brief Checks whether a view ends with the given suffix.
@@ -309,7 +300,7 @@ bool sp_string_view_compare_icase(SP_StringView sv1, SP_StringView sv2);
  *
  * @return true if sv ends with suffix, false otherwise.
  */
-bool sp_string_view_has_suffix(SP_StringView sv, SP_StringView suffix);
+SP_STRING_DEF bool sp_string_view_has_suffix(SP_StringView sv, SP_StringView suffix);
 
 /**
  * @brief Checks whether a view starts with the given prefix.
@@ -321,7 +312,7 @@ bool sp_string_view_has_suffix(SP_StringView sv, SP_StringView suffix);
  *
  * @return true if sv starts with prefix, false otherwise.
  */
-bool sp_string_view_has_prefix(SP_StringView sv, SP_StringView prefix);
+SP_STRING_DEF bool sp_string_view_has_prefix(SP_StringView sv, SP_StringView prefix);
 
 /**
  * @brief Removes a single trailing suffix from a view.
@@ -334,7 +325,7 @@ bool sp_string_view_has_prefix(SP_StringView sv, SP_StringView prefix);
  *
  * @return View without the suffix, or sv if the suffix did not match.
  */
-SP_StringView sp_string_view_trim_suffix(SP_StringView sv, SP_StringView suffix);
+SP_STRING_DEF SP_StringView sp_string_view_trim_suffix(SP_StringView sv, SP_StringView suffix);
 
 /**
  * @brief Removes a single leading prefix from a view.
@@ -347,7 +338,7 @@ SP_StringView sp_string_view_trim_suffix(SP_StringView sv, SP_StringView suffix)
  *
  * @return View without the prefix, or sv if the prefix did not match.
  */
-SP_StringView sp_string_view_trim_prefix(SP_StringView sv, SP_StringView prefix);
+SP_STRING_DEF SP_StringView sp_string_view_trim_prefix(SP_StringView sv, SP_StringView prefix);
 
 /**
  * @brief Finds the first occurrence of a substring in a view.
@@ -359,7 +350,7 @@ SP_StringView sp_string_view_trim_prefix(SP_StringView sv, SP_StringView prefix)
  *
  * @return Byte offset of the first match, or -1 if not found.
  */
-sp_i64 sp_string_view_index(SP_StringView sv, SP_StringView substr);
+SP_STRING_DEF sp_i64 sp_string_view_index(SP_StringView sv, SP_StringView substr);
 
 /**
  * @brief Finds the first occurrence of a substring in a view starting from byte offset.
@@ -372,7 +363,7 @@ sp_i64 sp_string_view_index(SP_StringView sv, SP_StringView substr);
  *
  * @return Byte offset of the first match, or -1 if not found.
  */
-sp_i64 sp_string_view_index_from_offset(SP_StringView sv, sp_u64 offset, SP_StringView substr);
+SP_STRING_DEF sp_i64 sp_string_view_index_from_offset(SP_StringView sv, sp_u64 offset, SP_StringView substr);
 
 /**
  * @brief Finds the last occurrence of a substring in a view.
@@ -385,7 +376,7 @@ sp_i64 sp_string_view_index_from_offset(SP_StringView sv, sp_u64 offset, SP_Stri
  *
  * @return Byte offset of the last match, or -1 if not found.
  */
-sp_i64 sp_string_view_last_index(SP_StringView sv, SP_StringView substr);
+SP_STRING_DEF sp_i64 sp_string_view_last_index(SP_StringView sv, SP_StringView substr);
 
 /**
  * @brief Counts the number of non-overlapping substrings in a view.
@@ -397,7 +388,7 @@ sp_i64 sp_string_view_last_index(SP_StringView sv, SP_StringView substr);
  *
  * @return Count of substrings.
  */
-sp_i64 sp_string_view_count(SP_StringView sv, SP_StringView substr);
+SP_STRING_DEF sp_i64 sp_string_view_count(SP_StringView sv, SP_StringView substr);
 
 /**
  * @brief Checks whether a view contains a substring.
@@ -409,7 +400,7 @@ sp_i64 sp_string_view_count(SP_StringView sv, SP_StringView substr);
  *
  * @return true if substr occurs in sv, false otherwise.
  */
-bool sp_string_view_contains(SP_StringView sv, SP_StringView substr);
+SP_STRING_DEF bool sp_string_view_contains(SP_StringView sv, SP_StringView substr);
 
 /**
  * @brief Finds the first occurrence of a byte in a view.
@@ -419,7 +410,7 @@ bool sp_string_view_contains(SP_StringView sv, SP_StringView substr);
  *
  * @return Byte offset of the first match, or -1 if not found.
  */
-sp_i64 sp_string_view_byte_index(SP_StringView sv, sp_u8 b);
+SP_STRING_DEF sp_i64 sp_string_view_byte_index(SP_StringView sv, sp_u8 b);
 
 /**
  * @brief Checks whether a view contains a byte.
@@ -429,7 +420,7 @@ sp_i64 sp_string_view_byte_index(SP_StringView sv, sp_u8 b);
  *
  * @return true if b occurs in sv, false otherwise.
  */
-bool sp_string_view_contains_byte(SP_StringView sv, sp_u8 b);
+SP_STRING_DEF bool sp_string_view_contains_byte(SP_StringView sv, sp_u8 b);
 
 /**
  * @brief Removes leading and trailing ASCII whitespace from a view.
@@ -441,7 +432,7 @@ bool sp_string_view_contains_byte(SP_StringView sv, sp_u8 b);
  *
  * @return View without leading and trailing whitespace.
  */
-SP_StringView sp_string_view_trim_space(SP_StringView sv);
+SP_STRING_DEF SP_StringView sp_string_view_trim_space(SP_StringView sv);
 
 /**
  * @brief Removes leading bytes that are present in a cutset.
@@ -455,7 +446,7 @@ SP_StringView sp_string_view_trim_space(SP_StringView sv);
  *
  * @return View without the leading cutset bytes.
  */
-SP_StringView sp_string_view_trim_left(SP_StringView sv, SP_StringView cutset);
+SP_STRING_DEF SP_StringView sp_string_view_trim_left(SP_StringView sv, SP_StringView cutset);
 
 /**
  * @brief Removes trailing bytes that are present in a cutset.
@@ -469,7 +460,7 @@ SP_StringView sp_string_view_trim_left(SP_StringView sv, SP_StringView cutset);
  *
  * @return View without the trailing cutset bytes.
  */
-SP_StringView sp_string_view_trim_right(SP_StringView sv, SP_StringView cutset);
+SP_STRING_DEF SP_StringView sp_string_view_trim_right(SP_StringView sv, SP_StringView cutset);
 
 /**
  * @brief Removes leading and trailing bytes that are present in a cutset.
@@ -482,7 +473,7 @@ SP_StringView sp_string_view_trim_right(SP_StringView sv, SP_StringView cutset);
  *
  * @return View without the leading and trailing cutset bytes.
  */
-SP_StringView sp_string_view_trim(SP_StringView sv, SP_StringView cutset);
+SP_STRING_DEF SP_StringView sp_string_view_trim(SP_StringView sv, SP_StringView cutset);
 
 /**
  * @brief Checks whether a given string view is empty.
@@ -491,7 +482,7 @@ SP_StringView sp_string_view_trim(SP_StringView sv, SP_StringView cutset);
  *
  * @return true if the string view is empty, false otherwise.
  */
-bool sp_string_view_is_empty(SP_StringView sv);
+SP_STRING_DEF bool sp_string_view_is_empty(SP_StringView sv);
 
 /**
  * @brief Splits a string view into subviews separated by sep.
@@ -502,7 +493,7 @@ bool sp_string_view_is_empty(SP_StringView sv);
  *
  * @return List of subviews, or an empty list on failure.
  */
-SP_StringViewList sp_string_view_split(void *ctx, SP_StringView sv, SP_StringView sep);
+SP_STRING_DEF SP_StringViewList sp_string_view_split(void *ctx, SP_StringView sv, SP_StringView sep);
 
 #endif // SP_STRING_H_
 
@@ -514,7 +505,7 @@ SP_StringViewList sp_string_view_split(void *ctx, SP_StringView sv, SP_StringVie
 #include <stdio.h>
 #include <string.h>
 
-SP_String sp_string_create(void *ctx, const char *s)
+SP_STRING_DEF SP_String sp_string_create(void *ctx, const char *s)
 {
     SP_String str = { 0 };
     str.len = sp__cstring_len(s);
@@ -525,7 +516,7 @@ SP_String sp_string_create(void *ctx, const char *s)
     return str;
 }
 
-SP_String sp_string_createf(void *ctx, const char *fmt, ...)
+SP_STRING_DEF SP_String sp_string_createf(void *ctx, const char *fmt, ...)
 {
     SP_String str = { 0 };
     va_list   ap;
@@ -546,19 +537,19 @@ SP_String sp_string_createf(void *ctx, const char *fmt, ...)
     return str;
 }
 
-void sp_string_destroy(void *ctx, SP_String *str)
+SP_STRING_DEF void sp_string_destroy(void *ctx, SP_String *str)
 {
     SP_FREE(ctx, str->data);
     str->data = NULL;
     str->len = 0;
 }
 
-bool sp_string_is_empty(SP_String str)
+SP_STRING_DEF bool sp_string_is_empty(SP_String str)
 {
     return str.data == NULL || str.len == 0;
 }
 
-SP_String sp_string_from_string_view(void *ctx, SP_StringView sv)
+SP_STRING_DEF SP_String sp_string_from_string_view(void *ctx, SP_StringView sv)
 {
     if (sv.len == 0) return (SP_String) { 0 };
     SP_String str = (SP_String) { 0 };
@@ -571,7 +562,7 @@ SP_String sp_string_from_string_view(void *ctx, SP_StringView sv)
     return str;
 }
 
-SP_String sp_string_copy(void *ctx, SP_String str)
+SP_STRING_DEF SP_String sp_string_copy(void *ctx, SP_String str)
 {
     if (sp_string_is_empty(str)) return (SP_String) { 0 };
     SP_String out = (SP_String) { 0 };
@@ -584,7 +575,7 @@ SP_String sp_string_copy(void *ctx, SP_String str)
     return out;
 }
 
-SP_String sp_string_to_lower(void *ctx, SP_String str)
+SP_STRING_DEF SP_String sp_string_to_lower(void *ctx, SP_String str)
 {
     if (sp_string_is_empty(str)) return (SP_String) { 0 };
     SP_String out = sp_string_copy(ctx, str);
@@ -596,7 +587,7 @@ SP_String sp_string_to_lower(void *ctx, SP_String str)
     return out;
 }
 
-SP_String sp_string_to_upper(void *ctx, SP_String str)
+SP_STRING_DEF SP_String sp_string_to_upper(void *ctx, SP_String str)
 {
     if (sp_string_is_empty(str)) return (SP_String) { 0 };
     SP_String out = sp_string_copy(ctx, str);
@@ -608,7 +599,7 @@ SP_String sp_string_to_upper(void *ctx, SP_String str)
     return out;
 }
 
-SP_String sp_string_to_title(void *ctx, SP_String str)
+SP_STRING_DEF SP_String sp_string_to_title(void *ctx, SP_String str)
 {
     if (sp_string_is_empty(str)) return (SP_String) { 0 };
     SP_String out = sp_string_copy(ctx, str);
@@ -634,7 +625,7 @@ SP_String sp_string_to_title(void *ctx, SP_String str)
     return out;
 }
 
-SP_String sp_string_join(void *ctx, SP_StringList strs, SP_StringView sep)
+SP_STRING_DEF SP_String sp_string_join(void *ctx, SP_StringList strs, SP_StringView sep)
 {
     if (strs.size == 0) {
         return (SP_String) { 0 };
@@ -674,7 +665,7 @@ SP_String sp_string_join(void *ctx, SP_StringList strs, SP_StringView sep)
     return str;
 }
 
-SP_String sp_string_view_join(void *ctx, SP_StringViewList svs, SP_StringView sep)
+SP_STRING_DEF SP_String sp_string_view_join(void *ctx, SP_StringViewList svs, SP_StringView sep)
 {
     if (svs.size == 0) {
         return (SP_String) { 0 };
@@ -714,7 +705,7 @@ SP_String sp_string_view_join(void *ctx, SP_StringViewList svs, SP_StringView se
     return str;
 }
 
-SP_String sp_string_from_buffer(void *ctx, SP_Buffer buf)
+SP_STRING_DEF SP_String sp_string_from_buffer(void *ctx, SP_Buffer buf)
 {
     if (buf.size == 0) return (SP_String) { 0 };
     SP_String str = (SP_String) { 0 };
@@ -730,41 +721,41 @@ SP_String sp_string_from_buffer(void *ctx, SP_Buffer buf)
     return str;
 }
 
-sp_u64 sp__cstring_len(const char *s)
+SP_STRING_DEF sp_u64 sp__cstring_len(const char *s)
 {
     const sp_u8 *p = (const sp_u8 *)s;
     while (*p++);
     return (sp_u64)(p - (const sp_u8 *)s - 1);
 }
 
-bool sp_is_space(sp_u8 c)
+SP_STRING_DEF bool sp_is_space(sp_u8 c)
 {
     return (c == ' ' || c == '\n' || c == '\r' || c == '\t' || c == '\f' || c == '\v');
 }
 
-SP_StringView sp_string_view_from_string(SP_String str)
+SP_STRING_DEF SP_StringView sp_string_view_from_string(SP_String str)
 {
     return (SP_StringView) { .data = str.data, .len = str.len };
 }
 
-SP_StringView sp_string_view_from_cstring(const char *s)
+SP_STRING_DEF SP_StringView sp_string_view_from_cstring(const char *s)
 {
     return (SP_StringView) { .data = (sp_u8 *)s, .len = sp__cstring_len(s) };
 }
 
-SP_StringView sp_string_view_from_buffer(SP_Buffer buf)
+SP_STRING_DEF SP_StringView sp_string_view_from_buffer(SP_Buffer buf)
 {
     return (SP_StringView) { .data = buf.ptr, .len = buf.size };
 }
 
-bool sp_string_view_compare(SP_StringView sv1, SP_StringView sv2)
+SP_STRING_DEF bool sp_string_view_compare(SP_StringView sv1, SP_StringView sv2)
 {
     if (sv1.len != sv2.len) return false;
     if (sv1.len == 0) return true;
     return memcmp(sv1.data, sv2.data, sv1.len) == 0;
 }
 
-bool sp_string_view_compare_icase(SP_StringView sv1, SP_StringView sv2)
+SP_STRING_DEF bool sp_string_view_compare_icase(SP_StringView sv1, SP_StringView sv2)
 {
     if (sv1.len != sv2.len) return false;
     for (sp_u64 i = 0; i < sv1.len; i++) {
@@ -779,7 +770,7 @@ bool sp_string_view_compare_icase(SP_StringView sv1, SP_StringView sv2)
     return true;
 }
 
-bool sp_string_view_has_suffix(SP_StringView sv, SP_StringView suffix)
+SP_STRING_DEF bool sp_string_view_has_suffix(SP_StringView sv, SP_StringView suffix)
 {
 
     if (suffix.len == 0) return true; // technically this is not needed see https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf 6.5.6p8
@@ -787,14 +778,14 @@ bool sp_string_view_has_suffix(SP_StringView sv, SP_StringView suffix)
     return memcmp(&sv.data[sv.len - suffix.len], suffix.data, suffix.len) == 0;
 }
 
-bool sp_string_view_has_prefix(SP_StringView sv, SP_StringView prefix)
+SP_STRING_DEF bool sp_string_view_has_prefix(SP_StringView sv, SP_StringView prefix)
 {
     if (prefix.len == 0) return true;
     if (sv.len < prefix.len) return false;
     return memcmp(sv.data, prefix.data, prefix.len) == 0;
 }
 
-SP_StringView sp_string_view_trim_suffix(SP_StringView sv, SP_StringView suffix)
+SP_STRING_DEF SP_StringView sp_string_view_trim_suffix(SP_StringView sv, SP_StringView suffix)
 {
     if (sp_string_view_has_suffix(sv, suffix)) {
         return (SP_StringView) { .data = sv.data, .len = sv.len - suffix.len };
@@ -802,7 +793,7 @@ SP_StringView sp_string_view_trim_suffix(SP_StringView sv, SP_StringView suffix)
     return sv;
 }
 
-SP_StringView sp_string_view_trim_prefix(SP_StringView sv, SP_StringView prefix)
+SP_STRING_DEF SP_StringView sp_string_view_trim_prefix(SP_StringView sv, SP_StringView prefix)
 {
     if (sp_string_view_has_prefix(sv, prefix)) {
         return (SP_StringView) { .data = sv.data + prefix.len, .len = sv.len - prefix.len };
@@ -810,7 +801,7 @@ SP_StringView sp_string_view_trim_prefix(SP_StringView sv, SP_StringView prefix)
     return sv;
 }
 
-sp_i64 sp_string_view_index(SP_StringView sv, SP_StringView substr)
+SP_STRING_DEF sp_i64 sp_string_view_index(SP_StringView sv, SP_StringView substr)
 {
     if (substr.len == 0) return 0;
     if (substr.len > sv.len) return -1;
@@ -828,7 +819,7 @@ sp_i64 sp_string_view_index(SP_StringView sv, SP_StringView substr)
     return -1;
 }
 
-sp_i64 sp_string_view_index_from_offset(SP_StringView sv, sp_u64 offset, SP_StringView substr)
+SP_STRING_DEF sp_i64 sp_string_view_index_from_offset(SP_StringView sv, sp_u64 offset, SP_StringView substr)
 {
     if (sv.data == NULL || substr.data == NULL) return -1;
     if (offset > sv.len || sv.len - offset < substr.len) return -1;
@@ -846,7 +837,7 @@ sp_i64 sp_string_view_index_from_offset(SP_StringView sv, sp_u64 offset, SP_Stri
     return -1;
 }
 
-sp_i64 sp_string_view_last_index(SP_StringView sv, SP_StringView substr)
+SP_STRING_DEF sp_i64 sp_string_view_last_index(SP_StringView sv, SP_StringView substr)
 {
     if (substr.len == 0) return (sp_i64)sv.len;
     sp_i64 last_index = -1;
@@ -865,7 +856,7 @@ sp_i64 sp_string_view_last_index(SP_StringView sv, SP_StringView substr)
     return last_index;
 }
 
-sp_i64 sp_string_view_count(SP_StringView sv, SP_StringView substr)
+SP_STRING_DEF sp_i64 sp_string_view_count(SP_StringView sv, SP_StringView substr)
 {
     if (substr.len == 0) return (sp_i64)sv.len + 1;
     sp_i64 count = 0;
@@ -886,12 +877,12 @@ sp_i64 sp_string_view_count(SP_StringView sv, SP_StringView substr)
     return count;
 }
 
-bool sp_string_view_contains(SP_StringView sv, SP_StringView substr)
+SP_STRING_DEF bool sp_string_view_contains(SP_StringView sv, SP_StringView substr)
 {
     return sp_string_view_index(sv, substr) >= 0;
 }
 
-sp_i64 sp_string_view_byte_index(SP_StringView sv, sp_u8 b)
+SP_STRING_DEF sp_i64 sp_string_view_byte_index(SP_StringView sv, sp_u8 b)
 {
     if (sv.data == NULL) return -1;
     sp_u8 *cur = (sp_u8 *)memchr(sv.data, b, sv.len);
@@ -899,12 +890,12 @@ sp_i64 sp_string_view_byte_index(SP_StringView sv, sp_u8 b)
     return (sp_i64)(cur - sv.data);
 }
 
-bool sp_string_view_contains_byte(SP_StringView sv, sp_u8 b)
+SP_STRING_DEF bool sp_string_view_contains_byte(SP_StringView sv, sp_u8 b)
 {
     return sp_string_view_byte_index(sv, b) >= 0;
 }
 
-SP_StringView sp_string_view_trim_space(SP_StringView sv)
+SP_STRING_DEF SP_StringView sp_string_view_trim_space(SP_StringView sv)
 {
     if (sv.data == NULL || sv.len == 0) return sv;
     sp_u8 *left = sv.data;
@@ -914,7 +905,7 @@ SP_StringView sp_string_view_trim_space(SP_StringView sv)
     return (SP_StringView) { .data = left, .len = (sp_u64)(right - left) };
 }
 
-SP_StringView sp_string_view_trim_left(SP_StringView sv, SP_StringView cutset)
+SP_STRING_DEF SP_StringView sp_string_view_trim_left(SP_StringView sv, SP_StringView cutset)
 {
     if (sv.data == NULL || cutset.data == NULL) return (SP_StringView) { 0 };
     sp_u8 *left = sv.data;
@@ -922,7 +913,7 @@ SP_StringView sp_string_view_trim_left(SP_StringView sv, SP_StringView cutset)
     return (SP_StringView) { .data = left, .len = sv.len - (sp_u64)(left - sv.data) };
 }
 
-SP_StringView sp_string_view_trim_right(SP_StringView sv, SP_StringView cutset)
+SP_STRING_DEF SP_StringView sp_string_view_trim_right(SP_StringView sv, SP_StringView cutset)
 {
     if (sv.data == NULL || cutset.data == NULL) return (SP_StringView) { 0 };
     sp_u8 *right = sv.data + sv.len;
@@ -930,17 +921,17 @@ SP_StringView sp_string_view_trim_right(SP_StringView sv, SP_StringView cutset)
     return (SP_StringView) { .data = sv.data, .len = (sp_u64)(right - sv.data) };
 }
 
-SP_StringView sp_string_view_trim(SP_StringView sv, SP_StringView cutset)
+SP_STRING_DEF SP_StringView sp_string_view_trim(SP_StringView sv, SP_StringView cutset)
 {
     return sp_string_view_trim_right(sp_string_view_trim_left(sv, cutset), cutset);
 }
 
-bool sp_string_view_is_empty(SP_StringView sv)
+SP_STRING_DEF bool sp_string_view_is_empty(SP_StringView sv)
 {
     return sv.data == NULL || sv.len == 0;
 }
 
-SP_StringViewList sp_string_view_split(void *ctx, SP_StringView sv, SP_StringView sep)
+SP_STRING_DEF SP_StringViewList sp_string_view_split(void *ctx, SP_StringView sv, SP_StringView sep)
 {
     SP_StringViewList svs = { 0 };
     if (sp_string_view_is_empty(sv) && sp_string_view_is_empty(sep)) return svs;
@@ -981,6 +972,10 @@ SP_StringViewList sp_string_view_split(void *ctx, SP_StringView sv, SP_StringVie
 #define StringView                    SP_StringView
 #define StringList                    SP_StringList
 #define StringViewList                SP_StringViewList
+#define SView                         SP_SView
+#define SViewC                        SP_SViewC
+#define SViewLit                      SP_SViewLit
+#define SViewBuf                      SP_SViewBuf
 #define STR_FMT                       SP_STR_FMT
 #define STR_ARG                       SP_STR_ARG
 #define string_create                 sp_string_create

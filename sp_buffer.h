@@ -22,12 +22,9 @@
 #ifndef SP_BUFFER_H_
 #define SP_BUFFER_H_
 
-// #define SP_UTILS_NOSTRIP_PREFIX
-#ifdef SP_BUFFER_IMPLEMENTATION
-#ifndef SP_UTILS_IMPLEMENTATION
-#define SP_UTILS_IMPLEMENTATION
-#endif // SP_UTILS_IMPLEMENTATION
-#endif // SP_BUFFER_IMPLEMENTATION
+#ifndef SP_BUFFER_DEF
+#define SP_BUFFER_DEF
+#endif // SP_BUFFER_DEF
 
 #include "sp_utils.h"
 
@@ -49,7 +46,7 @@ typedef struct SP_Buffer {
  *
  * @return Pointer to a newly created buffer, or NULL on failure.
  */
-SP_Buffer *sp_buffer_create(void *ctx, sp_u64 capacity);
+SP_BUFFER_DEF SP_Buffer *sp_buffer_create(void *ctx, sp_u64 capacity);
 
 /**
  * @brief Destroys a buffer and releases all associated resources.
@@ -57,7 +54,7 @@ SP_Buffer *sp_buffer_create(void *ctx, sp_u64 capacity);
  * @param buf  Buffer to destroy.
  * @pre Buffer should be allocated with sp_buffer_create
  */
-void sp_buffer_destroy(SP_Buffer *buf);
+SP_BUFFER_DEF void sp_buffer_destroy(SP_Buffer *buf);
 
 /**
  * @brief Appends data to the end of the buffer.
@@ -70,7 +67,7 @@ void sp_buffer_destroy(SP_Buffer *buf);
  *
  * @return Number of bytes appended.
  */
-sp_u64 sp_buffer_append(SP_Buffer *buf, const void *data, sp_u64 n);
+SP_BUFFER_DEF sp_u64 sp_buffer_append(SP_Buffer *buf, const void *data, sp_u64 n);
 
 /**
  * @brief Appends a printf-style formatted data to the end of the buffer.
@@ -82,7 +79,7 @@ sp_u64 sp_buffer_append(SP_Buffer *buf, const void *data, sp_u64 n);
  *
  * @return Number of bytes appended.
  */
-sp_u64 sp_buffer_appendf(SP_Buffer *buf, const char *fmt, ...) SP_PRINTF_FORMAT(2, 3);
+SP_BUFFER_DEF sp_u64 sp_buffer_appendf(SP_Buffer *buf, const char *fmt, ...) SP_PRINTF_FORMAT(2, 3);
 
 /**
  * @brief Writes data to the start of the buffer.
@@ -95,7 +92,7 @@ sp_u64 sp_buffer_appendf(SP_Buffer *buf, const char *fmt, ...) SP_PRINTF_FORMAT(
  *
  * @return Number of bytes written.
  */
-sp_u64 sp_buffer_write(SP_Buffer *buf, const void *data, sp_u64 n);
+SP_BUFFER_DEF sp_u64 sp_buffer_write(SP_Buffer *buf, const void *data, sp_u64 n);
 
 /**
  * @brief Writes a printf-style formatted data to the start of the buffer.
@@ -106,7 +103,7 @@ sp_u64 sp_buffer_write(SP_Buffer *buf, const void *data, sp_u64 n);
  *
  * @return Number of bytes written.
  */
-sp_u64 sp_buffer_writef(SP_Buffer *buf, const char *fmt, ...) SP_PRINTF_FORMAT(2, 3);
+SP_BUFFER_DEF sp_u64 sp_buffer_writef(SP_Buffer *buf, const char *fmt, ...) SP_PRINTF_FORMAT(2, 3);
 
 /**
  * @brief Reads a single byte from the buffer.
@@ -117,14 +114,14 @@ sp_u64 sp_buffer_writef(SP_Buffer *buf, const char *fmt, ...) SP_PRINTF_FORMAT(2
  *
  * @return The byte read or EOF if no data is available.
  */
-int sp_buffer_read_byte(SP_Buffer *buf);
+SP_BUFFER_DEF int sp_buffer_read_byte(SP_Buffer *buf);
 
 /**
  * @brief Advances the read position by one byte.
  *
  * @param buf  Source buffer.
  */
-void sp_buffer_read_advance(SP_Buffer *buf);
+SP_BUFFER_DEF void sp_buffer_read_advance(SP_Buffer *buf);
 
 /**
  * @brief Peeks at the next byte in the buffer without advancing the read position.
@@ -133,7 +130,7 @@ void sp_buffer_read_advance(SP_Buffer *buf);
  *
  * @return The next byte or EOF if no data is available.
  */
-int sp_buffer_peek_byte(SP_Buffer *buf);
+SP_BUFFER_DEF int sp_buffer_peek_byte(SP_Buffer *buf);
 
 /**
  * @brief Reads bytes from the buffer until a delimiter is encountered.
@@ -146,7 +143,7 @@ int sp_buffer_peek_byte(SP_Buffer *buf);
  * @param out    Output buffer receiving the data.
  * @param until  Delimiter character.
  */
-void sp_buffer_read_until(SP_Buffer *buf, SP_Buffer *out, char until);
+SP_BUFFER_DEF void sp_buffer_read_until(SP_Buffer *buf, SP_Buffer *out, char until);
 
 /**
  * @brief Checks whether the buffer has no unread data remaining.
@@ -155,7 +152,7 @@ void sp_buffer_read_until(SP_Buffer *buf, SP_Buffer *out, char until);
  *
  * @return true if at EOF, false otherwise.
  */
-bool sp_buffer_at_eof(SP_Buffer *buf);
+SP_BUFFER_DEF bool sp_buffer_at_eof(SP_Buffer *buf);
 
 /**
  * @brief Grows the buffer capacity to at least the specified amount.
@@ -165,7 +162,7 @@ bool sp_buffer_at_eof(SP_Buffer *buf);
  * @param buf  Buffer to grow.
  * @param n    Total number of bytes required.
  */
-void sp_buffer_grow(SP_Buffer *buf, sp_u64 n);
+SP_BUFFER_DEF void sp_buffer_grow(SP_Buffer *buf, sp_u64 n);
 
 /**
  * @brief Resets the buffer to an empty state.
@@ -174,19 +171,19 @@ void sp_buffer_grow(SP_Buffer *buf, sp_u64 n);
  *
  * @param buf  Buffer to reset.
  */
-void sp_buffer_reset(SP_Buffer *buf);
+SP_BUFFER_DEF void sp_buffer_reset(SP_Buffer *buf);
 
 /**
  * @brief Move unread bytes to the beginning of @p buf.
  */
-void sp_buffer_move_unread_bytes(SP_Buffer *buf);
+SP_BUFFER_DEF void sp_buffer_move_unread_bytes(SP_Buffer *buf);
 
 /**
  * @brief Prints the contents of the buffer in hexadecimal form.
  *
  * @param buf  Buffer to print.
  */
-void sp_buffer_print_hex(SP_Buffer *buf);
+SP_BUFFER_DEF void sp_buffer_print_hex(SP_Buffer *buf);
 
 #endif // SP_BUFFER_H_
 
@@ -198,8 +195,8 @@ void sp_buffer_print_hex(SP_Buffer *buf);
 #include <stdio.h>
 #include <string.h>
 
-bool sp__buffer_capacity_reserve(SP_Buffer *buf, sp_u64 reserve_cap);
-bool sp__buffer_capacity_reserve(SP_Buffer *buf, sp_u64 reserve_cap)
+SP_BUFFER_DEF bool sp__buffer_capacity_reserve(SP_Buffer *buf, sp_u64 reserve_cap);
+SP_BUFFER_DEF bool sp__buffer_capacity_reserve(SP_Buffer *buf, sp_u64 reserve_cap)
 {
     if (buf->capacity == 0) buf->capacity = SP_BUFFER_INIT_CAP;
     sp_u64 initial_capacity = buf->capacity;
@@ -214,7 +211,7 @@ bool sp__buffer_capacity_reserve(SP_Buffer *buf, sp_u64 reserve_cap)
     return true;
 }
 
-SP_Buffer *sp_buffer_create(void *ctx, sp_u64 capacity)
+SP_BUFFER_DEF SP_Buffer *sp_buffer_create(void *ctx, sp_u64 capacity)
 {
     if (capacity == 0) capacity = SP_BUFFER_INIT_CAP;
     SP_Buffer *buf = (SP_Buffer *)SP_MALLOC(ctx, sizeof(SP_Buffer), SP_ALIGNOF(SP_Buffer));
@@ -230,14 +227,14 @@ SP_Buffer *sp_buffer_create(void *ctx, sp_u64 capacity)
     return buf;
 }
 
-void sp_buffer_destroy(SP_Buffer *buf)
+SP_BUFFER_DEF void sp_buffer_destroy(SP_Buffer *buf)
 {
     if (buf == NULL) return;
     SP_FREE(buf->ctx, buf->ptr);
     SP_FREE(buf->ctx, buf);
 }
 
-sp_u64 sp_buffer_append(SP_Buffer *buf, const void *data, sp_u64 n)
+SP_BUFFER_DEF sp_u64 sp_buffer_append(SP_Buffer *buf, const void *data, sp_u64 n)
 {
     if (buf == NULL || n == 0) return 0;
     if (buf->capacity == 0) buf->capacity = SP_BUFFER_INIT_CAP;
@@ -247,7 +244,7 @@ sp_u64 sp_buffer_append(SP_Buffer *buf, const void *data, sp_u64 n)
     return n;
 }
 
-sp_u64 sp_buffer_appendf(SP_Buffer *buf, const char *fmt, ...)
+SP_BUFFER_DEF sp_u64 sp_buffer_appendf(SP_Buffer *buf, const char *fmt, ...)
 {
     if (buf == NULL) return 0;
     va_list ap;
@@ -267,7 +264,7 @@ sp_u64 sp_buffer_appendf(SP_Buffer *buf, const char *fmt, ...)
     return len;
 }
 
-sp_u64 sp_buffer_write(SP_Buffer *buf, const void *data, sp_u64 n)
+SP_BUFFER_DEF sp_u64 sp_buffer_write(SP_Buffer *buf, const void *data, sp_u64 n)
 {
     if (buf == NULL || n == 0) return 0;
     if (!sp__buffer_capacity_reserve(buf, n)) return 0;
@@ -276,7 +273,7 @@ sp_u64 sp_buffer_write(SP_Buffer *buf, const void *data, sp_u64 n)
     return n;
 }
 
-sp_u64 sp_buffer_writef(SP_Buffer *buf, const char *fmt, ...)
+SP_BUFFER_DEF sp_u64 sp_buffer_writef(SP_Buffer *buf, const char *fmt, ...)
 {
     if (buf == NULL) return 0;
     va_list ap;
@@ -296,25 +293,25 @@ sp_u64 sp_buffer_writef(SP_Buffer *buf, const char *fmt, ...)
     return len;
 }
 
-int sp_buffer_read_byte(SP_Buffer *buf)
+SP_BUFFER_DEF int sp_buffer_read_byte(SP_Buffer *buf)
 {
     if (sp_buffer_at_eof(buf)) return EOF;
     return buf->ptr[buf->offset++];
 }
 
-void sp_buffer_read_advance(SP_Buffer *buf)
+SP_BUFFER_DEF void sp_buffer_read_advance(SP_Buffer *buf)
 {
     if (buf == NULL) return;
     buf->offset++;
 }
 
-int sp_buffer_peek_byte(SP_Buffer *buf)
+SP_BUFFER_DEF int sp_buffer_peek_byte(SP_Buffer *buf)
 {
     if (sp_buffer_at_eof(buf)) return EOF;
     return buf->ptr[buf->offset];
 }
 
-void sp_buffer_read_until(SP_Buffer *buf, SP_Buffer *out, char until)
+SP_BUFFER_DEF void sp_buffer_read_until(SP_Buffer *buf, SP_Buffer *out, char until)
 {
     if (buf == NULL || out == NULL) return;
     char c;
@@ -325,13 +322,13 @@ void sp_buffer_read_until(SP_Buffer *buf, SP_Buffer *out, char until)
     }
 }
 
-bool sp_buffer_at_eof(SP_Buffer *buf)
+SP_BUFFER_DEF bool sp_buffer_at_eof(SP_Buffer *buf)
 {
     if (buf == NULL) return true;
     return buf->offset >= buf->size;
 }
 
-void sp_buffer_grow(SP_Buffer *buf, sp_u64 n)
+SP_BUFFER_DEF void sp_buffer_grow(SP_Buffer *buf, sp_u64 n)
 {
     if (buf == NULL) return;
     if (n == 0 || buf->capacity >= n) return;
@@ -341,14 +338,14 @@ void sp_buffer_grow(SP_Buffer *buf, sp_u64 n)
     buf->capacity = n;
 }
 
-void sp_buffer_reset(SP_Buffer *buf)
+SP_BUFFER_DEF void sp_buffer_reset(SP_Buffer *buf)
 {
     if (buf == NULL) return;
     buf->size = 0;
     buf->offset = 0;
 }
 
-void sp_buffer_move_unread_bytes(SP_Buffer *buf)
+SP_BUFFER_DEF void sp_buffer_move_unread_bytes(SP_Buffer *buf)
 {
     if (sp_buffer_at_eof(buf)) {
         sp_buffer_reset(buf);
@@ -360,7 +357,7 @@ void sp_buffer_move_unread_bytes(SP_Buffer *buf)
     buf->offset = 0;
 }
 
-void sp_buffer_print_hex(SP_Buffer *buf)
+SP_BUFFER_DEF void sp_buffer_print_hex(SP_Buffer *buf)
 {
     if (buf == NULL) return;
     for (sp_u64 i = 0; i < buf->size; i++) printf("%02x ", buf->ptr[i]);

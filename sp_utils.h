@@ -28,6 +28,10 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifndef SP_UTILS_DEF
+#define SP_UTILS_DEF
+#endif // SP_UTILS_DEF
+
 typedef int8_t   sp_i8;
 typedef int16_t  sp_i16;
 typedef int32_t  sp_i32;
@@ -38,17 +42,12 @@ typedef uint32_t sp_u32;
 typedef uint64_t sp_u64;
 typedef float    sp_f32;
 typedef double   sp_f64;
+typedef uint8_t  sp_b8;
+typedef uint16_t sp_b16;
+typedef uint32_t sp_b32;
+typedef uint64_t sp_b64;
 
 #define SP_BUFFER_INIT_CAP 128
-
-#if (defined(SP_MALLOC) + defined(SP_REALLOC) + defined(SP_FREE)) == 0
-#include <stdlib.h>
-#define SP_MALLOC(ctx, size, align)                     ((void)(ctx), (void)(align), malloc((size)))
-#define SP_REALLOC(ctx, ptr, new_size, old_size, align) ((void)(ctx), (void)(old_size), (void)align, realloc((ptr), (new_size)))
-#define SP_FREE(ctx, ptr)                               ((void)(ctx), free((ptr)))
-#elif (defined(SP_MALLOC) + defined(SP_REALLOC) + defined(SP_FREE)) < 3
-#error "define all of SP_MALLOC, SP_REALLOC, SP_FREE, or none"
-#endif // SP_ALLOC
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
 #define SP_TYPEOF(x) typeof(x)
@@ -160,13 +159,21 @@ typedef double   sp_f64;
 #define sp__print_info(fmt, ...) \
     fprintf(stdout, "[%s] INFO: " fmt "%s\n", sp_generate_timestamp(), __VA_ARGS__)
 
+#ifdef SP_DEBUG
 #define sp_print_debug(...) sp__print_debug(__VA_ARGS__, "")
 #define sp__print_debug(fmt, ...) \
     fprintf(stdout, "[%s] DEBUG: %s:%d:%s: " fmt "%s\n", sp_generate_timestamp(), __FILE__, __LINE__, __func__, __VA_ARGS__)
+#else
+#define sp_print_debug(...) ((void)0)
+#endif
 
+#ifdef SP_TRACE
 #define sp_print_trace(...) sp__print_trace(__VA_ARGS__, "")
 #define sp__print_trace(fmt, ...) \
     fprintf(stdout, "[%s] TRACE: %s:%d:%s: " fmt "%s\n", sp_generate_timestamp(), __FILE__, __LINE__, __func__, __VA_ARGS__)
+#else
+#define sp_print_trace(...) ((void)0)
+#endif
 
 #define sp_print_expr_val(fmt, expr) fprintf(stdout, #expr " = " fmt "\n", (expr))
 
@@ -339,14 +346,14 @@ typedef double   sp_f64;
  * @note On Linux, this is backed by clock_gettime(CLOCK_MONOTONIC_RAW).
  * @note Suitable for interval measurement and benchmarking.
  */
-sp_u64 sp_nsec_now(void);
+SP_UTILS_DEF sp_u64 sp_nsec_now(void);
 
 /**
  * @brief Generates a formatted timestamp string.
  *
  * @note Format is "YYYY-MM-DD HH:MM:SS.nnnnnnnnnZ"
  */
-const sp_u8 *sp_generate_timestamp(void);
+SP_UTILS_DEF const sp_u8 *sp_generate_timestamp(void);
 
 /**
  * @brief Generates a random 64-bit value.
@@ -359,22 +366,22 @@ const sp_u8 *sp_generate_timestamp(void);
  * @note On Linux, failures originate from getrandom(2) and
  *       set errno accordingly.
  */
-bool sp_random_u64(sp_u64 *x);
+SP_UTILS_DEF bool sp_random_u64(sp_u64 *x);
 
 /**
  * Round up @p x to the nearest power of 2.
  */
-sp_u64 sp_round_up_pow2(sp_u64 x);
+SP_UTILS_DEF sp_u64 sp_round_up_pow2(sp_u64 x);
 
 /**
  * @brief Check if provided port string is within (0, 65535] range.
  */
-bool sp_is_valid_port(const char *port);
+SP_UTILS_DEF bool sp_is_valid_port(const char *port);
 
 /**
  * @brief Check if provided addr string is valid IPv4/IPv6.
  */
-bool sp_is_valid_ip(const char *addr);
+SP_UTILS_DEF bool sp_is_valid_ip(const char *addr);
 
 #ifdef SP_VALGRIND
 #include <valgrind/memcheck.h>
@@ -404,11 +411,20 @@ bool sp_is_valid_ip(const char *addr);
 #define SP_UTILS_IMPLEMENTATION_GUARD_
 #include <arpa/inet.h>
 #include <errno.h>
+#include <stdlib.h>
 #include <sys/random.h>
 #include <sys/time.h>
 #include <time.h>
 
-sp_u64 sp_nsec_now(void)
+#if (defined(SP_MALLOC) + defined(SP_REALLOC) + defined(SP_FREE)) == 0
+#define SP_MALLOC(ctx, size, align)                     ((void)(ctx), (void)(align), malloc((size)))
+#define SP_REALLOC(ctx, ptr, new_size, old_size, align) ((void)(ctx), (void)(old_size), (void)align, realloc((ptr), (new_size)))
+#define SP_FREE(ctx, ptr)                               ((void)(ctx), free((ptr)))
+#elif (defined(SP_MALLOC) + defined(SP_REALLOC) + defined(SP_FREE)) < 3
+#error "define all of SP_MALLOC, SP_REALLOC, SP_FREE, or none"
+#endif // SP_ALLOC
+
+SP_UTILS_DEF sp_u64 sp_nsec_now(void)
 {
 #ifdef CLOCK_MONOTONIC_RAW
     struct timespec ts;
@@ -421,7 +437,7 @@ sp_u64 sp_nsec_now(void)
 #endif
 }
 
-const sp_u8 *sp_generate_timestamp(void)
+SP_UTILS_DEF const sp_u8 *sp_generate_timestamp(void)
 {
     static SP_THREAD_LOCAL sp_u8 buf[32];
     struct tm                    tm;
@@ -443,7 +459,7 @@ const sp_u8 *sp_generate_timestamp(void)
     return buf;
 }
 
-bool sp_random_u64(sp_u64 *x)
+SP_UTILS_DEF bool sp_random_u64(sp_u64 *x)
 {
     sp_i64 n;
     do {
@@ -455,7 +471,7 @@ bool sp_random_u64(sp_u64 *x)
     return true;
 }
 
-sp_u64 sp_round_up_pow2(sp_u64 x)
+SP_UTILS_DEF sp_u64 sp_round_up_pow2(sp_u64 x)
 {
     if (x <= 1)
         return 1;
@@ -471,7 +487,7 @@ sp_u64 sp_round_up_pow2(sp_u64 x)
     return x + 1;
 }
 
-bool sp_is_valid_port(const char *port)
+SP_UTILS_DEF bool sp_is_valid_port(const char *port)
 {
     char         *end;
     unsigned long val;
@@ -483,7 +499,7 @@ bool sp_is_valid_port(const char *port)
     return true;
 }
 
-bool sp_is_valid_ip(const char *addr)
+SP_UTILS_DEF bool sp_is_valid_ip(const char *addr)
 {
     return inet_pton(AF_INET, (const char *)addr, &(struct in_addr) { 0 }) == 1 || inet_pton(AF_INET6, (const char *)addr, &(struct in6_addr) { 0 }) == 1;
 }
@@ -504,6 +520,10 @@ bool sp_is_valid_ip(const char *addr)
 #define u64                      sp_u64
 #define f32                      sp_f32
 #define f64                      sp_f64
+#define b8                       sp_b8
+#define b16                      sp_b16
+#define b32                      sp_b32
+#define b64                      sp_b64
 #define max                      sp_max
 #define min                      sp_min
 #define is_pow2                  sp_is_pow2

@@ -22,13 +22,11 @@
 #ifndef SP_ARENA_H_
 #define SP_ARENA_H_
 
+#ifndef SP_ARENA_DEF
+#define SP_ARENA_DEF
+#endif // SP_ARENA_DEF
+
 // #define SP_UTILS_NOSTRIP_PREFIX
-#include <inttypes.h>
-#ifdef SP_ARENA_IMPLEMENTATION
-#ifndef SP_UTILS_IMPLEMENTATION
-#define SP_UTILS_IMPLEMENTATION
-#endif // SP_UTILS_IMPLEMENTATION
-#endif // SP_ARENA_IMPLEMENTATION
 #include "sp_utils.h"
 
 #ifndef SP_ARENA_ALIGN_DEFAULT
@@ -56,28 +54,40 @@
 #define sp_arena_push_array_aligned(arena, T, n)    (T *)sp_arena_push_aligned((arena), sizeof(T) * (n), SP_ALIGNOF(T), false)
 #define sp_arena_push_array_aligned_nz(arena, T, n) (T *)sp_arena_push_aligned((arena), sizeof(T) * (n), SP_ALIGNOF(T), true)
 
-typedef struct SP_Arena SP_Arena;
+typedef struct SP_Arena {
+    sp_u64 res_size;
+    sp_u64 cmt_chunk_size;
+
+    sp_u64 pos;
+    sp_u64 cmt_pos;
+#ifdef SP_ARENA_TRACE
+    sp_u64 push_count, bytes_pushed, bytes_popped, pad_bytes, zeroed_bytes;
+    sp_u64 peak_pos, peak_cmt, commit_calls, decommit_calls;
+    sp_u64 failed_commit_calls, failed_decommit_calls, clear_count;
+    sp_u64 bytes_realloced;
+#endif
+} SP_Arena;
 
 typedef struct SP_TempArena {
     SP_Arena *arena;
     sp_u64    pos;
 } SP_TempArena;
 
-SP_Arena *sp_arena_create(sp_u64 reserve_size, sp_u64 commit_size);
-void sp_arena_destroy(SP_Arena *arena);
-void *sp_arena_push(SP_Arena *arena, sp_u64 size, bool non_zero);
-void *sp_arena_push_aligned(SP_Arena *arena, sp_u64 size, sp_u64 align, bool non_zero);
-void *sp_arena_realloc(SP_Arena *arena, void *ptr, size_t size, size_t old_size, size_t align);
-void sp_arena_pop(SP_Arena *arena, sp_u64 size);
-void sp_arena_pop_to(SP_Arena *arena, sp_u64 pos);
-void sp_arena_clear(SP_Arena *arena);
-void sp_arena_shrink(SP_Arena *arena);
-SP_Arena *sp_arena_clone(SP_Arena *src);
-bool sp_arena_copy(SP_Arena *dst, SP_Arena *src);
-SP_TempArena sp_arena_temp_begin(SP_Arena *arena);
-void sp_arena_temp_end(SP_TempArena temp);
-SP_TempArena sp_arena_scratch_get(SP_Arena **conflicts, sp_u32 conflicts_count);
-void sp_arena_scratch_release(SP_TempArena scratch);
+SP_ARENA_DEF SP_Arena *sp_arena_create(sp_u64 reserve_size, sp_u64 commit_size);
+SP_ARENA_DEF void sp_arena_destroy(SP_Arena *arena);
+SP_ARENA_DEF void *sp_arena_push(SP_Arena *arena, sp_u64 size, bool non_zero);
+SP_ARENA_DEF void *sp_arena_push_aligned(SP_Arena *arena, sp_u64 size, sp_u64 align, bool non_zero);
+SP_ARENA_DEF void *sp_arena_realloc(SP_Arena *arena, void *ptr, size_t size, size_t old_size, size_t align);
+SP_ARENA_DEF void sp_arena_pop(SP_Arena *arena, sp_u64 size);
+SP_ARENA_DEF void sp_arena_pop_to(SP_Arena *arena, sp_u64 pos);
+SP_ARENA_DEF void sp_arena_clear(SP_Arena *arena);
+SP_ARENA_DEF void sp_arena_shrink(SP_Arena *arena);
+SP_ARENA_DEF SP_Arena *sp_arena_clone(SP_Arena *src);
+SP_ARENA_DEF bool sp_arena_copy(SP_Arena *dst, SP_Arena *src);
+SP_ARENA_DEF SP_TempArena sp_arena_temp_begin(SP_Arena *arena);
+SP_ARENA_DEF void sp_arena_temp_end(SP_TempArena temp);
+SP_ARENA_DEF SP_TempArena sp_arena_scratch_get(SP_Arena **conflicts, sp_u32 conflicts_count);
+SP_ARENA_DEF void sp_arena_scratch_release(SP_TempArena scratch);
 
 #endif // SP_ARENA_H_
 
@@ -92,43 +102,29 @@ void sp_arena_scratch_release(SP_TempArena scratch);
 
 #define SP_ARENA_HEADER_SIZE (sp_u64)sizeof(SP_Arena)
 
-sp_u32 sp__get_page_size(void);
-void *sp__memory_reserve(size_t size);
-bool sp__memory_commit(void *ptr, size_t size);
-bool sp__memory_decommit(void *ptr, size_t size);
-bool sp__memory_free(void *ptr, size_t size);
+SP_ARENA_DEF sp_u32 sp__get_page_size(void);
+SP_ARENA_DEF void *sp__memory_reserve(size_t size);
+SP_ARENA_DEF bool sp__memory_commit(void *ptr, size_t size);
+SP_ARENA_DEF bool sp__memory_decommit(void *ptr, size_t size);
+SP_ARENA_DEF bool sp__memory_free(void *ptr, size_t size);
 
-struct SP_Arena {
-    sp_u64 res_size;
-    sp_u64 cmt_chunk_size;
-
-    sp_u64 pos;
-    sp_u64 cmt_pos;
-#ifdef SP_ARENA_TRACE
-    sp_u64 push_count, bytes_pushed, bytes_popped, pad_bytes, zeroed_bytes;
-    sp_u64 peak_pos, peak_cmt, commit_calls, decommit_calls;
-    sp_u64 failed_commit_calls, failed_decommit_calls, clear_count;
-    sp_u64 bytes_realloced;
-#endif
-};
-
-sp_u32 sp__get_page_size(void)
+SP_ARENA_DEF sp_u32 sp__get_page_size(void)
 {
     return (sp_u32)sysconf(_SC_PAGE_SIZE);
 }
 
-void *sp__memory_reserve(size_t size)
+SP_ARENA_DEF void *sp__memory_reserve(size_t size)
 {
     void *out = mmap(NULL, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     return out == MAP_FAILED ? NULL : out;
 }
 
-bool sp__memory_commit(void *ptr, size_t size)
+SP_ARENA_DEF bool sp__memory_commit(void *ptr, size_t size)
 {
     return mprotect(ptr, size, PROT_READ | PROT_WRITE) == 0;
 }
 
-bool sp__memory_decommit(void *ptr, size_t size)
+SP_ARENA_DEF bool sp__memory_decommit(void *ptr, size_t size)
 {
 #ifdef MADV_DONTNEED
     if (madvise(ptr, size, MADV_DONTNEED) != 0) return false;
@@ -136,12 +132,12 @@ bool sp__memory_decommit(void *ptr, size_t size)
     return mprotect(ptr, size, PROT_NONE) == 0;
 }
 
-bool sp__memory_free(void *ptr, size_t size)
+SP_ARENA_DEF bool sp__memory_free(void *ptr, size_t size)
 {
     return munmap(ptr, size) == 0;
 }
 
-SP_Arena *sp_arena_create(sp_u64 reserve_size, sp_u64 commit_size)
+SP_ARENA_DEF SP_Arena *sp_arena_create(sp_u64 reserve_size, sp_u64 commit_size)
 {
     if (commit_size > reserve_size) return NULL;
     sp_u32 page_size = sp__get_page_size();
@@ -174,7 +170,7 @@ SP_Arena *sp_arena_create(sp_u64 reserve_size, sp_u64 commit_size)
     return arena;
 }
 
-void sp_arena_destroy(SP_Arena *arena)
+SP_ARENA_DEF void sp_arena_destroy(SP_Arena *arena)
 {
 #ifdef SP_ARENA_TRACE
     sp_print_trace();
@@ -201,12 +197,12 @@ void sp_arena_destroy(SP_Arena *arena)
     sp__memory_free(arena, arena->res_size);
 }
 
-void *sp_arena_push(SP_Arena *arena, sp_u64 size, bool non_zero)
+SP_ARENA_DEF void *sp_arena_push(SP_Arena *arena, sp_u64 size, bool non_zero)
 {
     return sp_arena_push_aligned(arena, size, SP_ARENA_ALIGN_DEFAULT, non_zero);
 }
 
-void *sp_arena_push_aligned(SP_Arena *arena, sp_u64 size, sp_u64 align, bool non_zero)
+SP_ARENA_DEF void *sp_arena_push_aligned(SP_Arena *arena, sp_u64 size, sp_u64 align, bool non_zero)
 {
     if (arena == NULL) return NULL;
     // move pos so new item is aligned accordingly
@@ -267,7 +263,7 @@ void *sp_arena_push_aligned(SP_Arena *arena, sp_u64 size, sp_u64 align, bool non
     return out;
 }
 
-void *sp_arena_realloc(SP_Arena *arena, void *ptr, size_t size, size_t old_size, size_t align)
+SP_ARENA_DEF void *sp_arena_realloc(SP_Arena *arena, void *ptr, size_t size, size_t old_size, size_t align)
 {
     if (arena == NULL) return NULL;
     if (ptr == NULL && size > 0) return sp_arena_push_aligned(arena, size, align, true);
@@ -292,7 +288,7 @@ void *sp_arena_realloc(SP_Arena *arena, void *ptr, size_t size, size_t old_size,
     return new_ptr;
 }
 
-void sp_arena_pop(SP_Arena *arena, sp_u64 size)
+SP_ARENA_DEF void sp_arena_pop(SP_Arena *arena, sp_u64 size)
 {
     size = sp_min(size, arena->pos - SP_ARENA_HEADER_SIZE);
     arena->pos -= size;
@@ -302,13 +298,13 @@ void sp_arena_pop(SP_Arena *arena, sp_u64 size)
     SP_VG_MEMPOOL_TRIM(arena, arena, arena->pos);
 }
 
-void sp_arena_pop_to(SP_Arena *arena, sp_u64 pos)
+SP_ARENA_DEF void sp_arena_pop_to(SP_Arena *arena, sp_u64 pos)
 {
     sp_u64 size = pos < arena->pos ? arena->pos - pos : 0;
     sp_arena_pop(arena, size);
 }
 
-void sp_arena_clear(SP_Arena *arena)
+SP_ARENA_DEF void sp_arena_clear(SP_Arena *arena)
 {
 #ifdef SP_ARENA_TRACE
     arena->clear_count += 1;
@@ -316,7 +312,7 @@ void sp_arena_clear(SP_Arena *arena)
     sp_arena_pop_to(arena, SP_ARENA_HEADER_SIZE);
 }
 
-void sp_arena_shrink(SP_Arena *arena)
+SP_ARENA_DEF void sp_arena_shrink(SP_Arena *arena)
 {
     if (arena == NULL) return;
     if (arena->pos < SP_ARENA_HEADER_SIZE) return;
@@ -341,7 +337,7 @@ void sp_arena_shrink(SP_Arena *arena)
     SP_VG_MEMPOOL_TRIM(arena, arena, arena->pos);
 }
 
-SP_Arena *sp_arena_clone(SP_Arena *src)
+SP_ARENA_DEF SP_Arena *sp_arena_clone(SP_Arena *src)
 {
     if (src == NULL) return NULL;
     SP_Arena *dst = sp_arena_create(src->res_size, src->cmt_chunk_size);
@@ -358,7 +354,7 @@ SP_Arena *sp_arena_clone(SP_Arena *src)
     return dst;
 }
 
-bool sp_arena_copy(SP_Arena *dst, SP_Arena *src)
+SP_ARENA_DEF bool sp_arena_copy(SP_Arena *dst, SP_Arena *src)
 {
     if (src == NULL || dst == NULL) return false;
     sp_u64 hdr = SP_ARENA_HEADER_SIZE;
@@ -377,7 +373,7 @@ bool sp_arena_copy(SP_Arena *dst, SP_Arena *src)
     return true;
 }
 
-SP_TempArena sp_arena_temp_begin(SP_Arena *arena)
+SP_ARENA_DEF SP_TempArena sp_arena_temp_begin(SP_Arena *arena)
 {
     return (SP_TempArena) { .arena = arena, .pos = arena->pos };
 }
@@ -389,7 +385,7 @@ void sp_arena_temp_end(SP_TempArena temp)
 
 static SP_THREAD_LOCAL SP_Arena *_sp_scratch_arenas[2] = { NULL, NULL };
 
-SP_TempArena sp_arena_scratch_get(SP_Arena **conflicts, sp_u32 conflicts_count)
+SP_ARENA_DEF SP_TempArena sp_arena_scratch_get(SP_Arena **conflicts, sp_u32 conflicts_count)
 {
     if (_sp_scratch_arenas[0] == NULL) {
         for (sp_i32 i = 0; i < (sp_i32)SP_ARRAY_LEN(_sp_scratch_arenas); i++) {
@@ -424,7 +420,7 @@ SP_TempArena sp_arena_scratch_get(SP_Arena **conflicts, sp_u32 conflicts_count)
     return sp_arena_temp_begin(_sp_scratch_arenas[scratch_index]);
 }
 
-void sp_arena_scratch_release(SP_TempArena scratch)
+SP_ARENA_DEF void sp_arena_scratch_release(SP_TempArena scratch)
 {
     sp_arena_temp_end(scratch);
 }
