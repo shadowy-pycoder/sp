@@ -47,7 +47,9 @@ typedef uint16_t sp_b16;
 typedef uint32_t sp_b32;
 typedef uint64_t sp_b64;
 
+#ifndef SP_BUFFER_INIT_CAP
 #define SP_BUFFER_INIT_CAP 128
+#endif
 _Static_assert(SP_BUFFER_INIT_CAP > 0, "SP_BUFFER_INIT_CAP should be greater than 0");
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 202311L
