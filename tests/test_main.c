@@ -21,10 +21,12 @@
 // SOFTWARE.
 
 #include "test_arena.c"
+#include "test_buffer.c"
 #include "test_string.c"
 
 int main(void)
 {
     run_arena_tests();
+    run_buffer_tests();
     run_string_tests();
 }
